@@ -10,8 +10,7 @@
 
 | Item | Why it matters | What to do |
 | :--- | :--- | :--- |
-| **Opaque-redirect fallback is unexercised** (`src/app/api/check-links/route.ts`) | Falls back to a follow request when a runtime returns an opaque redirect (status 0, no readable `Location`). Next's dev edge runtime exposes `Location` normally, so the fallback never fired; Vercel's production isolates are a different runtime. Worst case is empty chains, never misreported statuses. | Run one production link scan after the branch merges and confirm chains populate. |
-| **`/dashboard` returns HTTP 200 with a client-side redirect** | `src/proxy.ts` is documented as guarding `/dashboard` at the edge, and an edge redirect would show as a 3xx with a `Location` header. Unauthenticated visitors get a brief flash of the dashboard shell before landing on `/login?next=/dashboard`. | Outcome is correct and the page is `noindex`, so not urgent. Not yet investigated. |
+| **Supabase pauses the database when it is inactive** | It happened in December 2026 and takes login and saved reports down. A daily query (`/api/cron/keep-alive`) should prevent it, but the free tier gives no guarantee. | Set `CRON_SECRET` in Vercel, then check the cron logs after the first scheduled run. |
 | **Vercel Deployment Protection bypass secret is exposed** | A `x-vercel-protection-bypass` token (value redacted) appeared in the session transcript and should be treated as leaked. | Rotate or delete it: Vercel → project → Settings → Deployment Protection. |
 | **Vitest `__dirname` warning** (`vitest.config.mts:13:25`) | Non-fatal; Vite recommends `import.meta.dirname`. See `DEVELOPMENT_STATUS.md` §4. | Deferred. Replace `__dirname` with `import.meta.dirname` when convenient. |
 | **`sitemap-extractor` has 4 FAQ items** | The other tools have 5–6; it is the thinnest of the six. | Add one or two more FAQ entries when the page is next touched. |
@@ -38,6 +37,8 @@
 
 | Issue | Fix |
 | :--- | :--- |
+| **`/dashboard` returned HTTP 200 with a client-side redirect** | Verified 2026-12-15: production returns a server 307 to `/login?next=%2Fdashboard`. |
+| **Redirect chains were unverified on Vercel's edge runtime** | Verified 2026-12-15: a production scan returned populated chains of up to 3 hops. |
 | **The homepage server-rendered nothing** | `src/app/page.tsx` was a `"use client"` component with `if (!mounted) return null;`, so the served HTML was an 11,988-byte shell with no `h1`, no `h2`, no tool catalog and no prose. Bing, GPTBot, PerplexityBot and ClaudeBot never execute JavaScript, so the page did not exist for them. Made it a server component; filtering moved to `?q=` / `?cat=` URL params. Now 54,291 bytes with `h1`, `h2`, six tool cards and a canonical. |
 | **All six pages shared one identical `<title>` and meta description** | Only `layout.tsx` and `dashboard/page.tsx` exported metadata; the five tool pages were client components and could not. Fixed with a `layout.tsx` per tool route. |
 | **No page declared a canonical URL** | Fixed. |

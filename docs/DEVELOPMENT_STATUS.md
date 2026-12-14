@@ -1,6 +1,6 @@
 # Development Status — SEOSnap (SiteGPTClone)
 
-> **Snapshot Date**: 2026-11-21 (previous update 2026-10-20)  
+> **Snapshot Date**: 2026-11-21, with corrections on 2026-12-15 (PDF export, `/dashboard` redirect, redirect chains, RLS)  
 > **Source of Truth**: Repository audit & test suite execution on Windows environment.  
 > **Live Site**: `https://www.seosnap.xyz` (Vercel; `main` auto-deploys). Sitemap: 7 URLs.
 
@@ -21,7 +21,7 @@ The following items have been verified through code inspection, type checking (`
 | **Tool 2: Free SEO Report** | ✅ Verified | `src/app/tools/free-seo-report/page.tsx` + `src/app/api/free-seo-report/route.ts` (PDF export via `html2pdf.js`). |
 | **Tool 3: Content Extractor** | ✅ Verified | `src/app/tools/content-extractor/page.tsx` + `src/app/api/extract-content/route.ts` (DOM outline extraction H1–H3). |
 | **Tool 4: Sitemap Extractor** | ✅ Verified | `src/app/tools/sitemap-extractor/page.tsx` + `src/app/api/extract-sitemap/route.ts` (Parses `robots.txt` + XML sitemaps). |
-| **Tool 5: Broken Link Checker** | ✅ Verified | `src/app/tools/broken-link-checker/page.tsx` + `src/app/api/check-links/route.ts` (Concurrent HEAD/GET checks). *On branch, not yet merged*: captures anchor text and walks redirect chains manually (`redirect: "manual"`, ≤5 hops, single 8s timeout), adding `anchorTexts`, `redirects`, `redirectCount` and optional `finalUrl`. |
+| **Tool 5: Broken Link Checker** | ✅ Verified | `src/app/tools/broken-link-checker/page.tsx` + `src/app/api/check-links/route.ts` (Concurrent HEAD/GET checks). Captures anchor text and walks redirect chains manually (`redirect: "manual"`, ≤5 hops, single 8s timeout), adding `anchorTexts`, `redirects`, `redirectCount` and optional `finalUrl`. |
 | **Tool 6: AI Readability Checker** | ✅ Verified | `src/app/tools/ai-readability/page.tsx` + `src/app/api/ai-readability/route.ts` (Edge; 14 page signals via Cheerio, plus `robots.txt` parsed for 12 AI crawler tokens). Scoring in `src/lib/ai-readability.ts` (11 weighted checks, 100 points; unit-tested). *Score is our own heuristic, not a Google metric or ranking factor* — stated prominently on the page. |
 | **Rate Limiter** | ✅ Verified | `src/lib/rate-limit.ts` (Upstash Redis + fallback in-memory sliding window; unit tests pass). |
 | **Edge Proxy** | ✅ Verified | `src/proxy.ts` (Rate-limiting, Supabase session refresh, `/dashboard` redirect guard, Server-Timing). |
@@ -37,12 +37,10 @@ The following items have been verified through code inspection, type checking (`
 
 ## 2. Partially Implemented or Incomplete Functionality
 
-1. **Export from the Saved Report Detail Page (`/dashboard/reports/[id]`)**:
-   - *Current State*: Saved reports render as structured, tool-specific visual views, but this page offers no PDF or CSV download. Export exists only inside the Free SEO Report tool page itself.
-   - *Expected State*: "Export PDF" / "Export CSV" actions on the report detail page, reusing the `html2pdf.js` / `jspdf` dependencies already present.
-2. **Broken Link Checker Enhancements (branch only)**:
-   - *Current State*: Anchor text and manual redirect-chain walking are implemented and verified on `feat/link-context-and-homepage-schema`, but **not yet merged**. The opaque-redirect fallback path is unexercised (see §4).
-3. **SiteGPT Chat Features**:
+1. **CSV Export from the Saved Report Detail Page (`/dashboard/reports/[id]`)**:
+   - *Current State*: "Export PDF" shipped in PR #9 (2026-12-05) via `export-pdf-button.tsx`. There is no CSV export.
+   - *Expected State*: An "Export CSV" action. A CSV shape must be chosen per tool.
+2. **SiteGPT Chat Features**:
    - *Current State*: Not implemented. The repository contains only SEO inspection micro-tools.
 
 ---
@@ -56,7 +54,7 @@ From `git log` on `main`:
 - `d679042`: **Merge PR #5 — feat/discoverability-phase-0** — Merged the Phase 0 discoverability work.
 - `a8e7bd0`: **feat(seo): phase 0 discoverability — server-rendered home, per-page metadata, OG images, FAQ and app schema** — Made the homepage server-render its catalog; added per-route `layout.tsx` metadata, `next/og` OpenGraph images, and `tool-extras.tsx` (FAQ, RelatedTools, SoftwareApplication JSON-LD).
 
-**Uncommitted work on `feat/link-context-and-homepage-schema` (implemented, verified, NOT merged):**
+**Merged since, in PR #7 (2026-11-21):**
 - `src/app/api/check-links/route.ts` now captures anchor text per link and walks redirect chains manually (`redirect: "manual"`, ≤5 hops, one 8s timeout); `src/app/tools/broken-link-checker/page.tsx` renders both.
 - `src/app/page.tsx` gained `WebSite` + `Organization` + `ItemList` JSON-LD in one `@graph`, including a `SearchAction` whose `?q={search_term_string}` template genuinely resolves (verified: `?q=analyzer` returns 1 tool). Note Google retired the *visual* sitelinks searchbox in late 2024 — the markup is still valid and descriptive.
 
@@ -72,14 +70,18 @@ From `git log` on `main`:
    The dashboard requires a working PostgreSQL connection via `DATABASE_URL` (Supabase connection pooler port `6543`). If unset, the dashboard fails gracefully with an inline error banner without crashing the server.
 4. **Untyped `report_data` Column**:
    `savedReports.reportData` is `jsonb`, so Drizzle types it as `unknown`, and rows may have been written by an older build of a tool. The views in `report-views.tsx` therefore narrow every field defensively. Any new field added to a tool's API response must be read the same way rather than cast.
-5. **`/dashboard` Returns 200 with a Client-Side Redirect**:
-   Unauthenticated visitors to `/dashboard` receive HTTP 200 and a **client-side** redirect to `/login?next=/dashboard`, not a server 3xx. `src/proxy.ts` is documented as guarding this at the edge, and an edge redirect would show as a 3xx. The outcome is correct and the page is `noindex`, but a brief flash of the dashboard shell occurs. Not yet investigated.
-6. **Opaque-Redirect Fallback Is Unexercised (branch)**:
-   The new link checker falls back to `redirect: "follow"` when the runtime returns an opaque redirect (status 0, no readable `Location`), keeping `ok`/`status` correct. Next's dev edge runtime exposes `Location` for `redirect: "manual"`, so this path is untested — it needs verification on production after deploy, where Vercel isolates may behave differently.
+5. **`/dashboard` Redirect — Resolved, verified 2026-12-15**:
+   Production returns a server 307 to `/login?next=%2Fdashboard` for signed-out visitors.
+6. **Redirect Chains in Production — Verified 2026-12-15**:
+   A production link scan returned populated chains of up to 3 hops, so Vercel's edge runtime exposes `Location` for `redirect: "manual"`. The opaque-redirect fallback remains as a safety net.
 7. **Homepage Fails the AI-Readability Freshness Check — Deliberate**:
    The homepage carries no date signal and so fails the freshness check. This is a recorded decision, not an oversight: adding a `dateModified` purely to raise the score would fabricate a freshness claim the site does not have.
 8. **Production Deployment Drift — Resolved 2026-11-20**:
    Production had been manually deployed and had drifted about a month behind `main`. Vercel Git integration is now connected (`main` auto-deploys), so this is no longer the case.
+9. **Supabase Inactivity Pause**:
+   The database was paused for inactivity in December 2026, which takes login and saved reports down. `vercel.json` schedules a daily query through `/api/cron/keep-alive` (needs `CRON_SECRET` in Vercel). This should prevent pauses, but Supabase does not guarantee it on the free tier.
+10. **RLS Policies Must Stay in `src/db/schema.ts`**:
+   Both tables have owner-only policies for Supabase's public API. `drizzle-kit push` drops policies and disables RLS when they are missing from the schema file.
 
 ---
 
@@ -89,10 +91,9 @@ From `git log` on `main`:
 > visualization) were completed on 2026-10-20 — see Section 3. Phase 0 discoverability and the
 > AI Readability Checker have since shipped. The tasks below are the current priorities in order.
 
-### Priority 1: Dashboard Report Export (PDF/CSV)
-- **Goal**: Allow users to download saved reports as PDF or CSV directly from `/dashboard/reports/[id]`.
-- **Action**: Reuse `jspdf`/`html2pdf.js` already present in dependencies. A CSV shape must be chosen per tool, since the six saved payloads are structurally different.
-- **Verification**: Click "Export PDF" / "Export CSV" on a saved report of each tool type and confirm the file downloads with the expected contents.
+### Priority 1: Dashboard Report Export (PDF done, CSV open)
+- **Done**: PDF export shipped in PR #9.
+- **Open**: CSV export. A CSV shape must be chosen per tool, since the six saved payloads are structurally different.
 
 ### Priority 2: Unit Tests for the Edge Scraper Logic
 - **Goal**: Cover the `route.ts` scrapers themselves — the Cheerio parsing in `src/app/api/analyze-seo/route.ts`, `src/app/api/extract-content/route.ts`, `src/app/api/ai-readability/route.ts` and `src/app/api/check-links/route.ts`.

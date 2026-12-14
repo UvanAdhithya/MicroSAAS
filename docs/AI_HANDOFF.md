@@ -249,10 +249,10 @@ Create `.env.local` using the template from `.env.example`:
    Vitest logs a non-fatal warning about `__dirname` in `vitest.config.mts:13:25`.
 4. **Bot Challenges on Heavy WAF Sites**:
    Cheerio cannot execute client-side JavaScript. If a target site strictly requires JavaScript rendering (e.g. Single Page Apps without SSR) or enforces Cloudflare Captchas, the scraper returns an HTTP 403 or empty DOM.
-5. **`/dashboard` Returns 200 with a Client-Side Redirect**:
-   Unauthenticated visitors to `/dashboard` receive an HTTP 200 and a **client-side** redirect to `/login?next=/dashboard`, rather than a server 3xx. `src/proxy.ts` is documented as handling this at the edge, and an edge redirect would show as a 3xx, so the guard may not be firing as documented. The outcome is correct (you do land on `/login?next=/dashboard`) and the page is `noindex`, but a brief flash of the dashboard shell occurs. **Not yet investigated.**
-6. **Opaque-Redirect Fallback Is Unexercised** (branch):
-   In the new link checker, if the runtime returns an opaque redirect (status 0, no readable `Location`), the code falls back to a `redirect: "follow"` request so `ok`/`status` stay correct and the chain is reported as empty. Next's dev edge runtime exposes `Location` for `redirect: "manual"`, so this path has **not** been exercised. Vercel's production isolates may differ — it needs verification on production after deploy.
+5. ~~**`/dashboard` Returns 200 with a Client-Side Redirect**~~ — **RESOLVED, verified 2026-12-15**:
+   Production returns a server 307 to `/login?next=%2Fdashboard` for signed-out visitors.
+6. ~~**Redirect Chains Unverified in Production**~~ — **VERIFIED 2026-12-15**:
+   A production scan returned populated chains of up to 3 hops. The opaque-redirect fallback remains as a safety net.
 7. **`@next/swc-win32-x64-msvc` Fails to Load on the Windows Dev Machine**:
    `npm run build` logs `Attempted to load @next/swc-win32-x64-msvc ... is not a valid Win32 application` several times before falling back to the WASM compiler. The build still exits 0. Environmental; not a code defect.
 8. **Homepage Fails the Freshness Check — Deliberately Not Fixed**:
@@ -273,7 +273,7 @@ Create `.env.local` using the template from `.env.example`:
 
 - **Live Site**: `https://www.seosnap.xyz`, deployed on **Vercel**. The sitemap lists **7 URLs** (homepage + 6 tools). Git integration is now connected: `main` is the production branch and merges auto-deploy. *This was not true before 2026-11-20* — production was manually deployed and had drifted about a month behind `main`. It is fixed now.
 - **Tests**: **106 tests across 4 files** (a month ago this was 7 tests across 2 files). The four files are `src/lib/__tests__/ai-readability.test.ts`, `src/lib/__tests__/rate-limit.test.ts`, `src/lib/__tests__/seo-analyzer.test.ts`, and `src/app/dashboard/reports/[id]/report-views.test.tsx`.
-- **Branch**: `feat/link-context-and-homepage-schema` (link anchor text + redirect chains, and homepage JSON-LD). Committed as `09e0e26` and pushed. **Implemented and verified, NOT yet merged.**
+- **Branch**: `feat/link-context-and-homepage-schema` (link anchor text + redirect chains, and homepage JSON-LD). Merged in PR #7 on 2026-11-21.
 - **Recent Git Commits** (on `main`):
   - `a7b1e74`: Merge PR #6 — feat/ai-readability-check
   - `8aa57af`: feat(ai-readability): add an AI crawler readability checker
@@ -289,17 +289,10 @@ Create `.env.local` using the template from `.env.example`:
 > Tasks 1 and 2 from the previous snapshot (ESLint scratch-file ignores, and the structured saved
 > report UI) were completed on 2026-10-20. Since then, Phase 0 discoverability and the AI Readability
 > Checker shipped. The remaining work, in priority order, is below.
->
-> **Do this first, once the current branch merges:** scan a page containing a redirecting link
-> against **production** and confirm the `redirects` array is populated. The link checker's
-> opaque-redirect fallback is unexercised — Next's dev edge runtime exposes `Location` for
-> `redirect: "manual"`, but Vercel's production isolates are a different runtime, so this is the one
-> code path that has been reasoned about rather than observed. Worst case if it differs is empty
-> chains, never a misreported status. See `FLAGS_AND_CONCERNS.md` §1.
 
-1. **Task 1: Implement Dashboard PDF/CSV Export**
+1. **Task 1: Dashboard CSV Export** (PDF export shipped in PR #9)
    - File: `src/app/dashboard/reports/[id]/page.tsx`
-   - Goal: Allow users to download saved audits in PDF or CSV formats. A CSV shape must be chosen per tool, since the six saved payloads differ structurally.
+   - Goal: Add CSV downloads. A CSV shape must be chosen per tool, since the six saved payloads differ structurally.
 2. **Task 2: Add Unit Tests for the Edge Scraper Logic Itself**
    - Goal: Test Cheerio parsing against static HTML fixture strings to ensure tag extraction resilience. The rendering layer and the scoring model are tested (`report-views.test.tsx`, `ai-readability.test.ts`), but the scrapers themselves — the `route.ts` handlers — are not.
 3. **Task 3: Phase 2 of the Growth Strategy — Expand the Indexable Surface**
