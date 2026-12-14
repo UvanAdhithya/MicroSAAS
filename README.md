@@ -11,6 +11,8 @@ Live app: https://www.seosnap.xyz (mirror: https://devtools-lilac-nine.vercel.ap
 - Content Extractor (`/tools/content-extractor`)
 - Sitemap Extractor (`/tools/sitemap-extractor`)
 - Broken Link Checker (`/tools/broken-link-checker`)
+- AI Readability Checker (`/tools/ai-readability`)
+- Redirect Checker (`/tools/redirect-checker`)
 - Optional Supabase auth pages (`/login`, `/signup`)
 - Edge API routes with request rate-limiting support (Upstash)
 

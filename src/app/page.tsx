@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   // descendant segments, and this page shares the root layout's own segment.
   title: { absolute: "Free SEO Tools for Any Website — SEOSnap" },
   description:
-    "Six free SEO tools that need no signup: instant SEO audit, technical SEO report with PDF export, content outline extractor, sitemap extractor, broken link checker and AI readability checker.",
+    "Seven free SEO tools that need no signup: instant SEO audit, technical SEO report with PDF export, content outline extractor, sitemap extractor, broken link checker, redirect checker and AI readability checker.",
   alternates: { canonical: "/" },
 };
 
@@ -123,6 +123,24 @@ function AiReadabilityWidget() {
   );
 }
 
+function RedirectWidget() {
+  return (
+    <WidgetShell>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ display: "flex", gap: 6 }}>
+          <div style={{ flex: 1, fontSize: 11, padding: "6px 8px", border: "1px solid var(--border)", borderRadius: 6, background: "var(--bg-subtle)", color: "var(--text-3)", fontFamily: "var(--mono)" }}>http://example.com</div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: "white", background: "var(--accent)", borderRadius: 6, padding: "6px 10px" }}>Check</div>
+        </div>
+        <div style={{ display: "flex", gap: 6 }}>
+          <div style={{ flex: 1, padding: "5px 8px", fontSize: 10, borderRadius: 6, background: "var(--amber-light)", color: "var(--amber)", fontWeight: 600, textAlign: "center" }}>301</div>
+          <div style={{ flex: 1, padding: "5px 8px", fontSize: 10, borderRadius: 6, background: "var(--amber-light)", color: "var(--amber)", fontWeight: 600, textAlign: "center" }}>301</div>
+          <div style={{ flex: 1, padding: "5px 8px", fontSize: 10, borderRadius: 6, background: "var(--green-light)", color: "var(--green)", fontWeight: 600, textAlign: "center" }}>200 ✓</div>
+        </div>
+      </div>
+    </WidgetShell>
+  );
+}
+
 function ContentExtractorWidget() {
   return (
     <WidgetShell>
@@ -166,6 +184,7 @@ const tools: Tool[] = [
   { slug: "sitemap-extractor", name: "Sitemap Extractor", description: "Crawl domains to extract all public URLs from robots.txt and XML sitemaps.", category: "data", badge: "new", Widget: SitemapWidget },
   { slug: "broken-link-checker", name: "Broken Link Checker", description: "Scan any page to find dead links. Checks every href and shows HTTP status codes with export.", category: "audit", badge: "new", Widget: BrokenLinkWidget },
   { slug: "ai-readability", name: "AI Readability Checker", description: "Check whether AI assistants can actually read a page, or whether JavaScript is hiding the content from them.", category: "audit", badge: "new", Widget: AiReadabilityWidget },
+  { slug: "redirect-checker", name: "Redirect Checker", description: "See every redirect hop between a URL and its final page, and whether the chain needs fixing.", category: "audit", badge: "new", Widget: RedirectWidget },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
@@ -202,7 +221,7 @@ const HOME_JSON_LD = {
       name: "SEOSnap",
       url: SITE_URL,
       description:
-        "Free SEO tools that need no signup: an instant SEO audit, a technical SEO report with PDF export, content and sitemap extractors, a broken link checker and an AI readability checker.",
+        "Free SEO tools that need no signup: an instant SEO audit, a technical SEO report with PDF export, content and sitemap extractors, a broken link checker, a redirect checker and an AI readability checker.",
       inLanguage: "en",
       publisher: { "@id": `${SITE_URL}/#organization` },
       potentialAction: {

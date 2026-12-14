@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "sitemap-extractor",
     "broken-link-checker",
     "ai-readability",
+    "redirect-checker",
   ];
 
   const toolPages: MetadataRoute.Sitemap = toolSlugs.map((slug) => ({

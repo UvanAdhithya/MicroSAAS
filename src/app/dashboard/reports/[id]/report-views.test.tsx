@@ -244,3 +244,26 @@ describe("ReportView — malformed and legacy payloads", () => {
     expect(screen.getByText("items (2)")).toBeInTheDocument();
   });
 });
+
+describe("Redirect Checker report", () => {
+  const payload = {
+    url: "http://example.com/",
+    redirects: [{ url: "http://example.com/", status: 301, location: "https://example.com/" }],
+    redirectCount: 1,
+    finalUrl: "https://example.com/",
+    finalStatus: 200,
+    outcome: "ok",
+  };
+
+  it("shows the verdict, each hop and the final status", () => {
+    render(<ReportView toolName="Redirect Checker" data={payload} />);
+    expect(screen.getByText("One permanent redirect")).toBeInTheDocument();
+    expect(screen.getByText("301")).toBeInTheDocument();
+    expect(screen.getByText("200")).toBeInTheDocument();
+  });
+
+  it("falls back to the generic view for an unknown payload", () => {
+    render(<ReportView toolName="Redirect Checker" data={{ url: "http://example.com/", outcome: "new" }} />);
+    expect(screen.getByText("Report Fields")).toBeInTheDocument();
+  });
+});

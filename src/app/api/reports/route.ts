@@ -13,6 +13,8 @@ const ALLOWED_TOOLS = new Set([
   "Content Extractor",
   "Sitemap Extractor",
   "Free SEO Report",
+  "AI Readability Checker",
+  "Redirect Checker",
 ]);
 
 const unauthorized = () => NextResponse.json({ error: "Not signed in" }, { status: 401 });

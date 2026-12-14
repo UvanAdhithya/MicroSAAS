@@ -2,7 +2,7 @@
 
 > **Snapshot Date**: 2026-11-21, with corrections on 2026-12-15 (PDF export, `/dashboard` redirect, redirect chains, RLS)  
 > **Source of Truth**: Repository audit & test suite execution on Windows environment.  
-> **Live Site**: `https://www.seosnap.xyz` (Vercel; `main` auto-deploys). Sitemap: 7 URLs.
+> **Live Site**: `https://www.seosnap.xyz` (Vercel; `main` auto-deploys). Sitemap: 8 URLs once the Redirect Checker is deployed.
 
 ---
 
@@ -23,6 +23,7 @@ The following items have been verified through code inspection, type checking (`
 | **Tool 4: Sitemap Extractor** | ✅ Verified | `src/app/tools/sitemap-extractor/page.tsx` + `src/app/api/extract-sitemap/route.ts` (Parses `robots.txt` + XML sitemaps). |
 | **Tool 5: Broken Link Checker** | ✅ Verified | `src/app/tools/broken-link-checker/page.tsx` + `src/app/api/check-links/route.ts` (Concurrent HEAD/GET checks). Captures anchor text and walks redirect chains manually (`redirect: "manual"`, ≤5 hops, single 8s timeout), adding `anchorTexts`, `redirects`, `redirectCount` and optional `finalUrl`. |
 | **Tool 6: AI Readability Checker** | ✅ Verified | `src/app/tools/ai-readability/page.tsx` + `src/app/api/ai-readability/route.ts` (Edge; 14 page signals via Cheerio, plus `robots.txt` parsed for 12 AI crawler tokens). Scoring in `src/lib/ai-readability.ts` (11 weighted checks, 100 points; unit-tested). *Score is our own heuristic, not a Google metric or ranking factor* — stated prominently on the page. |
+| **Tool 7: Redirect Checker** | ✅ Verified | `src/app/tools/redirect-checker/page.tsx` + `src/app/api/check-redirects/route.ts` (Edge). Logic in `src/lib/redirect-checker.ts`: up to 10 hops, loop detection, and a check on every hop that rejects private and local addresses (by name and literal IP, no DNS lookup). |
 | **Rate Limiter** | ✅ Verified | `src/lib/rate-limit.ts` (Upstash Redis + fallback in-memory sliding window; unit tests pass). |
 | **Edge Proxy** | ✅ Verified | `src/proxy.ts` (Rate-limiting, Supabase session refresh, `/dashboard` redirect guard, Server-Timing). |
 | **Auth Client Abstraction** | ✅ Verified | `src/lib/auth-client.ts` & `src/lib/auth.ts` provide clean boundaries for Supabase. |
@@ -80,7 +81,9 @@ From `git log` on `main`:
    Production had been manually deployed and had drifted about a month behind `main`. Vercel Git integration is now connected (`main` auto-deploys), so this is no longer the case.
 9. **Supabase Inactivity Pause**:
    The database was paused for inactivity in December 2026, which takes login and saved reports down. `vercel.json` schedules a daily query through `/api/cron/keep-alive` (needs `CRON_SECRET` in Vercel). This should prevent pauses, but Supabase does not guarantee it on the free tier.
-10. **RLS Policies Must Stay in `src/db/schema.ts`**:
+10. **Header Menu Overflows on Phones**:
+   At 375px wide, the header is 51–73px too wide and "Try free" is cut off, on every page checked. Found 2026-12-15, not fixed.
+11. **RLS Policies Must Stay in `src/db/schema.ts`**:
    Both tables have owner-only policies for Supabase's public API. `drizzle-kit push` drops policies and disables RLS when they are missing from the schema file.
 
 ---

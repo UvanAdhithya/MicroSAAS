@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { RedirectResult } from "@/components/redirect-result";
+import type { Outcome } from "@/lib/redirect-checker";
 
 /* ─────────────────────────────────────────────────────────
  * Saved report views
@@ -853,6 +855,31 @@ function BrokenLinkCheckerView({ data }: { data: Json }) {
   );
 }
 
+/* ── 6. Redirect Checker ────────────────────────────────── */
+
+const OUTCOMES: readonly string[] = [
+  "ok", "http-error", "loop", "too-many", "blocked", "timeout", "unreachable",
+] satisfies Outcome[];
+
+function RedirectCheckerView({ data }: { data: Json }) {
+  const finalUrl = str(data.finalUrl);
+  const outcome = str(data.outcome);
+  if (!finalUrl || !outcome || !OUTCOMES.includes(outcome)) return <GenericReport data={data} />;
+
+  const redirects = list(data.redirects).flatMap((entry) => {
+    const hop = asRecord(entry);
+    const url = str(hop?.url);
+    const status = num(hop?.status);
+    return url && status !== null ? [{ url, status, location: str(hop?.location) ?? "" }] : [];
+  });
+
+  return (
+    <RedirectResult
+      trace={{ redirects, finalUrl, finalStatus: num(data.finalStatus), outcome: outcome as Outcome }}
+    />
+  );
+}
+
 /* ── Fallback for unrecognised tools ────────────────────── */
 
 function GenericReport({ data }: { data: Json }) {
@@ -921,6 +948,8 @@ export function ReportView({ toolName, data }: { toolName: string; data: unknown
       return <SitemapExtractorView data={record} />;
     case "Broken Link Checker":
       return <BrokenLinkCheckerView data={record} />;
+    case "Redirect Checker":
+      return <RedirectCheckerView data={record} />;
     default:
       return <GenericReport data={record} />;
   }
