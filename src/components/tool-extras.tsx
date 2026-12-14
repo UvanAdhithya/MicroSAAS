@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────────────────
  * Shared per-tool page furniture: an FAQ block with FAQPage
- * structured data, and cross-links between the five tools.
+ * structured data, and cross-links between the tools.
  * ─────────────────────────────────────────────────────────
  * Previously the only route from one tool to another was the
  * "All Tools" nav link, so a visitor who finished with one tool
@@ -68,6 +68,13 @@ const ALL_TOOLS: ToolRef[] = [
     blurb: "See whether AI assistants can actually read a page, or whether JavaScript is hiding its content.",
     description:
       "Check whether AI assistants can read a page, and score eleven signals — server-rendered content, structured data, freshness and crawler access — that correlate with being cited. Free, no signup.",
+  },
+  {
+    slug: "redirect-checker",
+    name: "Redirect Checker",
+    blurb: "See every hop between a URL and its final page, and whether the chain needs fixing.",
+    description:
+      "See every redirect hop between a URL and its final page, with the status code of each one. Finds chains, loops and temporary redirects. Free, no signup.",
   },
 ];
 
@@ -217,6 +224,33 @@ const FAQS: Record<string, Faq[]> = {
     {
       q: "Can it tell me whether an AI assistant cites my site?",
       a: "No. It cannot see what any assistant says, what it retrieves, or whether it has ever quoted you. Being readable is a precondition for being cited, not a promise of it, and a high score is no guarantee of a single citation. The tool answers one narrower question: is the text of this page present in the HTML a non-rendering crawler receives, and are the signals that correlate with citation in place?",
+    },
+  ],
+
+  "redirect-checker": [
+    {
+      q: "How do I check where a URL redirects to?",
+      a: "Paste the address above and run the check. You get each hop in order with its status code, then the final address and its status.",
+    },
+    {
+      q: "What is a redirect chain?",
+      a: "Two or more redirects in a row before the page loads, for example http to https, then to www. Each hop adds a round trip, so pages load slower. The fix is to redirect the first address straight to the last one.",
+    },
+    {
+      q: "What is the difference between a 301 and a 302 redirect?",
+      a: "A 301 says the move is permanent, and a 302 says it is temporary. Search engines use a 301 as a strong signal to show the new address, while a 302 may leave the old one in results. Use a 301 or 308 for permanent moves.",
+    },
+    {
+      q: "How many redirects are too many?",
+      a: "One is normal. Two or more are worth shortening. Googlebot follows up to 10 hops and then stops, and this tool stops at the same point.",
+    },
+    {
+      q: "Why is the result different from what I see in my browser?",
+      a: "Some sites redirect by country, language, device or cookies, and our request comes from a server without your cookies. Browsers can also remember old permanent redirects. The tool does not follow redirects made with JavaScript or a meta refresh tag.",
+    },
+    {
+      q: "Is it free?",
+      a: "Yes. There is no signup and no daily limit. A free account only adds the ability to save results to a dashboard.",
     },
   ],
 };

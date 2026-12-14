@@ -47,6 +47,8 @@ const TOOLS = [
   { path: '/tools/content-extractor', name: 'Content Extractor' },
   { path: '/tools/sitemap-extractor', name: 'Sitemap Extractor' },
   { path: '/tools/free-seo-report', name: 'Free SEO Report' },
+  { path: '/tools/ai-readability', name: 'AI Readability Checker' },
+  { path: '/tools/redirect-checker', name: 'Redirect Checker' },
 ];
 
 test.describe('Tool pages', () => {

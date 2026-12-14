@@ -42,7 +42,7 @@ export interface LinkResult {
 
 /* ── Helper: one hop, with HEAD→GET fallback ────────────── */
 
-async function fetchHop(url: string, signal: AbortSignal): Promise<Response> {
+export async function fetchHop(url: string, signal: AbortSignal): Promise<Response> {
   try {
     // Try HEAD first (lighter), fall back to GET if HEAD is blocked
     return await fetch(url, {
