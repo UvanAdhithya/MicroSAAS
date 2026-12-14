@@ -41,6 +41,25 @@ test.describe('SEOSnap E2E Suite', () => {
   });
 });
 
+test.describe('Phone width', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  for (const path of ['/', '/tools/seo-analyzer']) {
+    test(`${path} has no horizontal overflow at 375px`, async ({ page }) => {
+      await page.goto(path);
+      // The page body and the auth links both replace loading placeholders, so wait for them.
+      await expect(page.locator('h1').first()).toBeVisible();
+      await expect(page.getByRole('link', { name: /Sign In/i })).toBeVisible();
+      await expect(page.getByRole('link', { name: /Try free/i })).toBeVisible();
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow).toBe(0);
+    });
+  }
+});
+
 const TOOLS = [
   { path: '/tools/seo-analyzer', name: 'SEO Analyzer' },
   { path: '/tools/broken-link-checker', name: 'Broken Link Checker' },
