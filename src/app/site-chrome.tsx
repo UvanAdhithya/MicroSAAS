@@ -26,7 +26,7 @@ function UserMenu() {
   return (
     <>
       <Link href="/dashboard" className="nav-link" style={{ fontWeight: 600 }}>Dashboard</Link>
-      <span className="nav-link" title={user.email ?? ''} style={{ maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <span className="nav-link nav-email" title={user.email ?? ''}>
         {user.email}
       </span>
       <button
@@ -54,24 +54,21 @@ export function SiteHeader() {
       backdropFilter: "blur(16px)",
       WebkitBackdropFilter: "blur(16px)",
     }}>
-      <div style={{
-        maxWidth: 1160, margin: "0 auto", padding: "0 24px",
-        height: 64, display: "flex", alignItems: "center", justifyContent: "space-between",
-      }}>
+      <div className="nav-bar">
         <Link href="/" className="nav-logo" aria-label="SEOSnap home">
           <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
             <rect width="28" height="28" rx="7" fill="var(--accent)" />
             <circle cx="12.5" cy="12.5" r="5.5" stroke="white" strokeWidth="2" />
             <path d="M16.5 16.5L21 21" stroke="white" strokeWidth="2.2" strokeLinecap="round" />
           </svg>
-          <span style={{ fontWeight: 700, fontSize: 19, letterSpacing: "-0.02em" }}>
+          <span className="nav-wordmark">
             seo<span style={{ color: "var(--accent-fg)" }}>snap</span>
           </span>
         </Link>
 
-        <nav style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <Link href="/" className="nav-link">All Tools</Link>
-          <a href="https://github.com/UvanAdhithya/MicroSAAS" className="nav-link">GitHub</a>
+        <nav className="nav-items">
+          <Link href="/" className="nav-link nav-all-tools">All Tools</Link>
+          <a href="https://github.com/UvanAdhithya/MicroSAAS" className="nav-link nav-github">GitHub</a>
           <UserMenu />
         </nav>
       </div>

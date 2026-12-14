@@ -81,8 +81,8 @@ From `git log` on `main`:
    Production had been manually deployed and had drifted about a month behind `main`. Vercel Git integration is now connected (`main` auto-deploys), so this is no longer the case.
 9. **Supabase Inactivity Pause**:
    The database was paused for inactivity in December 2026, which takes login and saved reports down. `vercel.json` schedules a daily query through `/api/cron/keep-alive` (needs `CRON_SECRET` in Vercel). This should prevent pauses, but Supabase does not guarantee it on the free tier.
-10. **Header Menu Overflows on Phones**:
-   At 375px wide, the header is 51–73px too wide and "Try free" is cut off, on every page checked. Found 2026-12-15, not fixed.
+10. **Header Menu Overflows on Phones — Resolved 2026-12-15**:
+   The header was up to 73px too wide at 375px. Small screens now hide "GitHub" and the account email (640px and below), then "All Tools" (480px and below), using CSS in `src/app/globals.css`. An E2E test checks for overflow at 375px.
 11. **RLS Policies Must Stay in `src/db/schema.ts`**:
    Both tables have owner-only policies for Supabase's public API. `drizzle-kit push` drops policies and disables RLS when they are missing from the schema file.
 
